@@ -1,0 +1,6 @@
+# Copy this file to supabase.conf and fill in your Supabase project credentials
+# Leave as-is if running offline with SQLite only.
+SUPABASE_URL=https://YOUR_PROJECT_ID.supabase.co
+SUPABASE_KEY=YOUR_SUPABASE_ANON_KEY
+SUPABASE_TABLE=measurements
+DEVICE_ID=NHOM7

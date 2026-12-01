@@ -1,0 +1,37 @@
+# Silicon Labs Simplicity SDK (4.9GB - do not commit)
+simplicity_sdk_suite_v2024_6_2-001/
+*simplicity_sdk*/
+
+# Compiled binaries & object files
+*.o
+*.obj
+*.out
+*.elf
+*.exe
+*.hex
+*.bin
+*.s37
+*.map
+pc_app/nhom7_pc
+pc_app/nhom7_gui
+
+# Runtime databases & live exported JSON
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+web_dashboard/data.json
+
+# Secrets & local config
+pc_app/supabase.conf
+.env
+
+# Simplicity Studio / CMake / IDE / OS files
+build/
+autogen/
+.metadata/
+.vscode/
+*.swp
+*~
+.DS_Store
+Thumbs.db

@@ -1,0 +1,249 @@
+# Silicon Labs Project Configuration Tools: slcp, v0, Component selection file.
+project_name: bt_soc_empty
+label: bt_soc_empty
+description: |
+  A minimal project structure, that serves as a starting point for custom Bluetooth applications. The application starts advertising after boot and restarts advertising after a connection is closed.
+category: Bluetooth Examples
+filter:
+- name: Device Type
+  value:
+  - SoC
+- name: Project Difficulty
+  value:
+  - Beginner
+- name: Wireless Technology
+  value:
+  - Bluetooth
+package: Bluetooth
+quality: production
+readme:
+- path: readme.md
+source:
+- path: main.c
+- path: app.c
+- path: aht20.c
+- path: bmp280.c
+- path: sensors.c
+- path: custom_adv.c
+- path: lcd_ui.c
+- path: uart_proto.c
+tag:
+- hardware:rf:band:2400
+include:
+- path: .
+  file_list:
+  - path: app.h
+  - path: aht20.h
+  - path: bmp280.h
+  - path: sensors.h
+  - path: custom_adv.h
+  - path: lcd_ui.h
+  - path: uart_proto.h
+sdk:
+  vendor: null
+  id: simplicity_sdk
+  version: 2024.6.2
+toolchain_settings: [
+  ]
+component:
+- id: EFR32MG21A020F1024IM32
+- id: app_assert
+- id: bluetooth_feature_connection
+- id: bluetooth_feature_gatt
+- id: bluetooth_feature_gatt_server
+- id: bluetooth_feature_legacy_advertiser
+- id: bluetooth_feature_legacy_scanner
+- id: bluetooth_feature_sm
+- id: bluetooth_feature_system
+- id: bluetooth_stack
+- id: brd4180b
+- id: bt_post_build
+- id: clock_manager
+- id: device_init
+- id: gatt_configuration
+- id: gatt_service_device_information
+- id: mpu
+- id: rail_util_pti
+- id: sl_system
+- id: app_log
+- id: app_timer
+- id: sleeptimer
+- id: board_control
+- id: iostream_usart
+  instance:
+  - vcom
+- id: i2cspm
+  instance:
+  - inst
+- id: glib
+- id: dmd_memlcd
+autoselected_components:
+- id: app_timer
+- id: apploader
+- id: apploader_util
+- id: atomic
+- id: bit
+- id: bluetooth_common_release
+- id: bluetooth_configuration
+- id: bluetooth_controller_libraries
+- id: bluetooth_crypto
+- id: bluetooth_device_compatibility
+- id: bluetooth_feature_advertiser
+- id: bluetooth_feature_builtin_bonding_database
+- id: bluetooth_feature_scanner
+- id: bluetooth_gattdb_definition
+- id: bluetooth_host_adaptation
+- id: bluetooth_host_adaptation_libraries_release
+- id: bluetooth_host_release_libraries
+- id: bluetooth_version
+- id: board_control
+- id: bootloader_app_properties
+- id: brd4001a
+- id: brd4180b_config
+- id: clock_manager_init_hal_s2
+- id: clock_manager_runtime
+- id: clock_manager_runtime_hal_s2
+- id: cmsis_core
+- id: code_classification
+- id: component_catalog
+- id: configuration_over_swo
+- id: debug_swo
+- id: device_clock
+- id: device_clock_hal
+- id: device_init_core
+- id: device_manager
+- id: device_peripheral
+- id: device_peripheral_hal
+- id: ecode
+- id: emlib
+- id: emlib_acmp
+- id: emlib_burtc
+- id: emlib_chip
+- id: emlib_cmu
+- id: emlib_common
+- id: emlib_core
+- id: emlib_dbg
+- id: emlib_emu
+- id: emlib_gpcrc
+- id: emlib_gpio
+- id: emlib_i2c
+- id: emlib_iadc
+- id: emlib_ldma
+- id: emlib_letimer
+- id: emlib_msc
+- id: emlib_prs
+- id: emlib_rmu
+- id: emlib_rtcc
+- id: emlib_se
+- id: emlib_smu
+- id: emlib_syscfg
+- id: emlib_system
+- id: emlib_timer
+- id: emlib_usart
+- id: emlib_wdog
+- id: enum
+- id: event_handler
+- id: interrupt_manager
+- id: interrupt_manager_cortexm
+- id: mbedtls_config
+- id: mbedtls_core
+- id: mbedtls_platform_dynamic_memory_allocation_config_default
+- id: mbedtls_slcrypto
+- id: mbedtls_slcrypto_driver
+- id: mbedtls_source
+- id: memory_manager
+- id: memory_manager_pool
+- id: memory_manager_region
+- id: memory_profiler_api
+- id: nvm3_default
+- id: nvm3_default_config
+- id: nvm3_default_flash_backend
+- id: nvm3_lib
+- id: power_manager
+- id: power_manager_core
+- id: power_manager_deepsleep_blocking_hfxo_restore
+- id: power_manager_handler_implementation
+- id: psa_crypto
+- id: psa_crypto_aes
+- id: psa_crypto_cipher_ecb
+- id: psa_crypto_cmac
+- id: psa_crypto_common
+- id: psa_crypto_config
+- id: psa_crypto_ecc
+- id: psa_crypto_ecc_secp256r1
+- id: psa_crypto_ecdh
+- id: psa_crypto_source
+- id: psa_crypto_trng
+- id: psa_driver
+- id: psa_driver_source
+- id: psa_its
+- id: rail_lib
+- id: rail_lib_singleprotocol
+- id: rail_util_built_in_phys
+- id: rail_util_features
+- id: rail_util_pa
+- id: rail_util_power_manager_init
+- id: rail_util_rf_path
+- id: se_manager
+- id: se_manager_config
+- id: se_manager_crypto
+- id: se_manager_mailbox
+- id: se_manager_osal
+- id: sl_assert
+- id: sl_common
+- id: sl_core
+- id: sl_system
+- id: app_log
+- id: app_timer
+- id: sleeptimer
+- id: board_control
+- id: iostream_usart
+  instance:
+  - vcom
+- id: i2cspm
+  instance:
+  - inst
+- id: glib
+- id: dmd_memlcd_init
+- id: sl_system
+- id: app_log
+- id: app_timer
+- id: sleeptimer
+- id: board_control
+- id: iostream_usart
+  instance:
+  - vcom
+- id: i2cspm
+  instance:
+  - inst
+- id: glib
+- id: dmd_memlcd_process_action
+- id: sleeptimer
+- id: sli_protocol_crypto
+- id: slist
+- id: status
+- id: trustzone_unaware
+- id: udelay
+other_file:
+- path: image/readme_img0.png
+- path: image/readme_img1.png
+- path: image/readme_img2.png
+- path: image/readme_img3.png
+- path: image/readme_img4.png
+configuration:
+- name: SL_BOARD_ENABLE_VCOM
+  value: '1'
+- name: SL_BOARD_ENABLE_DISPLAY
+  value: '1'
+- name: SL_STACK_SIZE
+  value: '2752'
+- condition:
+  - psa_crypto
+  name: SL_PSA_KEY_USER_SLOT_COUNT
+  value: '0'
+ui_hints:
+  highlight:
+  - path: config/btconf/gatt_configuration.btconf
+  - path: readme.md
+    focus: true
+
