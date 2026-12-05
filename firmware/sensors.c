@@ -176,10 +176,17 @@ bool sensors_finish_async_read(sensor_reading_t *out)
     if (!aht20_read_measurement(&aht)) {
       s_aht_ready = false;
     }
+  } else if (!s_aht_ready) {
+    s_aht_ready = aht20_init();
   }
   if (s_bmp_ready) {
     if (!bmp280_read(&bmp)) {
       s_bmp_ready = false;
+    }
+  } else {
+    s_bmp_ready = bmp280_init();
+    if (s_bmp_ready) {
+      (void)bmp280_read(&bmp);
     }
   }
 

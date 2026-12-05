@@ -6,78 +6,74 @@
   <title>NHOM7 — Environmental Monitor & BLE Dashboard</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --border: #334155;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --green: #34d399;
-      --amber: #fbbf24;
-      --red: #f87171;
-      --purple: #a78bfa;
+      --bg: #ffffff;
+      --card: #fafafa;
+      --border: #d4d4d4;
+      --text: #111111;
+      --muted: #666666;
+      --accent: #111111;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 20px;
-      line-height: 1.5;
+      padding: 16px;
+      line-height: 1.45;
     }
-    .container { max-width: 1200px; margin: 0 auto; }
+    .container { max-width: 1080px; margin: 0 auto; }
     header {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 12px; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+      gap: 10px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
     }
-    h1 { font-size: 1.4rem; display: flex; align-items: center; gap: 10px; }
+    h1 { font-size: 1.2rem; font-weight: 700; }
     .badge {
-      font-size: 0.75rem; padding: 3px 9px; border-radius: 999px; font-weight: 600;
-      background: rgba(56,189,248,0.18); color: var(--accent); border: 1px solid rgba(56,189,248,0.35);
+      font-size: 0.75rem; padding: 3px 9px; border-radius: 4px; font-weight: 600;
+      background: #f0f0f0; color: #111111; border: 1px solid #bdbdbd;
     }
-    .badge.real { background: rgba(52,211,153,0.18); color: var(--green); border-color: rgba(52,211,153,0.4); }
-    .badge.mock { background: rgba(251,191,36,0.18); color: var(--amber); border-color: rgba(251,191,36,0.4); }
-    .badge.alert { background: rgba(248,113,113,0.2); color: var(--red); border-color: rgba(248,113,113,0.5); }
+    .badge.real { background: #111111; color: #ffffff; border-color: #111111; }
+    .badge.mock { background: #f5f5f5; color: #444444; border-color: #bdbdbd; }
+    .badge.alert { background: #111111; color: #ffffff; border-color: #111111; }
 
     .controls {
       display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
-      background: var(--card); padding: 12px 14px; border-radius: 10px;
-      border: 1px solid var(--border); margin-bottom: 18px;
+      background: var(--card); padding: 10px 12px; border-radius: 6px;
+      border: 1px solid var(--border); margin-bottom: 14px;
     }
-    .controls label { font-size: 0.85rem; color: var(--muted); }
+    .controls label { font-size: 0.82rem; color: var(--muted); }
     .controls input, .controls select {
-      background: #0f172a; color: var(--text); border: 1px solid var(--border);
-      border-radius: 6px; padding: 6px 10px; font-size: 0.85rem;
+      background: #ffffff; color: var(--text); border: 1px solid var(--border);
+      border-radius: 4px; padding: 5px 8px; font-size: 0.82rem;
     }
     button {
-      background: var(--accent); color: #0f172a; font-weight: 600; border: none;
-      border-radius: 6px; padding: 7px 13px; cursor: pointer; font-size: 0.85rem;
+      background: #111111; color: #ffffff; font-weight: 600; border: 1px solid #111111;
+      border-radius: 4px; padding: 6px 12px; cursor: pointer; font-size: 0.82rem;
     }
-    button.secondary { background: #334155; color: var(--text); }
-    button:hover { opacity: 0.9; }
+    button.secondary { background: #ffffff; color: #111111; border: 1px solid var(--border); }
+    button:hover { opacity: 0.85; }
 
     .grid-kpi {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px; margin-bottom: 18px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px; margin-bottom: 14px;
     }
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 12px 14px;
     }
-    .kpi-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .kpi-val { font-size: 1.9rem; font-weight: 700; margin: 4px 0; }
-    .kpi-sub { font-size: 0.78rem; color: var(--muted); }
+    .kpi-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 1.65rem; font-weight: 700; margin: 3px 0; color: #111111; }
+    .kpi-sub { font-size: 0.76rem; color: var(--muted); }
 
     .grid-charts {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-      gap: 14px; margin-bottom: 18px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 10px; margin-bottom: 14px;
     }
-    .chart-title { font-size: 0.92rem; font-weight: 600; margin-bottom: 8px; display: flex; justify-content: space-between; }
-    canvas { width: 100%; height: 190px; display: block; background: #0b1220; border-radius: 8px; }
+    .chart-title { font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; display: flex; justify-content: space-between; }
+    canvas { width: 100%; height: 170px; display: block; background: #ffffff; border: 1px solid #e5e5e5; border-radius: 4px; }
 
-    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
-    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-weight: 600; }
-    .table-wrap { overflow-x: auto; max-height: 320px; overflow-y: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #e5e5e5; }
+    th { color: #111111; font-weight: 600; background: #f3f3f3; }
+    .table-wrap { overflow-x: auto; max-height: 280px; overflow-y: auto; }
   </style>
 </head>
 <body>
@@ -85,7 +81,7 @@
     <header>
       <div>
         <h1>NHOM7 — Hệ thống Đo &amp; Thu nhận Dữ liệu (AHT20 + BMP280)</h1>
-        <div style="font-size:0.85rem; color:var(--muted);">EFR32xG21 (I2C + SPI + BLE + UART) &bull; SQLite / Supabase Analytics</div>
+        <div style="font-size:0.84rem; color:var(--muted);">Phan Phi Phàm (23207092) &bull; Nguyễn Trí Thức (23207115) &bull; Mạc Quang Khải (23207130) &bull; Phạm Quốc Trung (23207132)</div>
       </div>
       <div style="display:flex; gap:8px; align-items:center;">
         <span id="srcBadge" class="badge">--</span>
@@ -116,22 +112,22 @@
     <div class="grid-kpi">
       <div class="card">
         <div class="kpi-label">Nhiệt độ (AHT20 / Chính)</div>
-        <div id="kpiTemp" class="kpi-val" style="color:var(--amber);">-- °C</div>
+        <div id="kpiTemp" class="kpi-val">-- °C</div>
         <div id="kpiTempStats" class="kpi-sub">Min: -- | Avg: -- | Max: --</div>
       </div>
       <div class="card">
         <div class="kpi-label">Độ ẩm (AHT20 - I2C)</div>
-        <div id="kpiHum" class="kpi-val" style="color:var(--accent);">-- %</div>
+        <div id="kpiHum" class="kpi-val">-- %</div>
         <div id="kpiHumStats" class="kpi-sub">Min: -- | Avg: -- | Max: --</div>
       </div>
       <div class="card">
         <div class="kpi-label">Áp suất (BMP280 - SPI)</div>
-        <div id="kpiPres" class="kpi-val" style="color:var(--green);">-- hPa</div>
+        <div id="kpiPres" class="kpi-val">-- hPa</div>
         <div id="kpiPresStats" class="kpi-sub">Min: -- | Avg: -- | Max: --</div>
       </div>
       <div class="card">
         <div class="kpi-label">Trạng thái Database &amp; Cấu hình</div>
-        <div id="kpiCount" class="kpi-val" style="color:var(--purple);">0 mẫu</div>
+        <div id="kpiCount" class="kpi-val">0 mẫu</div>
         <div id="kpiMeta" class="kpi-sub">Filter: -- | Sample: -- ms | Synced: --</div>
       </div>
     </div>
@@ -207,9 +203,9 @@
       const plotW = w - padL - padR, plotH = h - padT - padB;
 
       // Grid lines
-      ctx.strokeStyle = '#1e293b';
+      ctx.strokeStyle = '#e5e5e5';
       ctx.lineWidth = 1;
-      ctx.fillStyle = '#94a3b8';
+      ctx.fillStyle = '#555555';
       ctx.font = '11px monospace';
       for (let g = 0; g <= 4; g++) {
         const y = padT + (plotH * g) / 4;
@@ -310,9 +306,9 @@
         document.getElementById('kpiHumStats').textContent  = `Min: ${sH.min.toFixed(2)} | Avg: ${sH.avg.toFixed(2)} | Max: ${sH.max.toFixed(2)}`;
         document.getElementById('kpiPresStats').textContent = `Min: ${sP.min.toFixed(2)} | Avg: ${sP.avg.toFixed(2)} | Max: ${sP.max.toFixed(2)}`;
 
-        drawLineChart('chartTemp', temps, '#fbbf24', '°C');
-        drawLineChart('chartHum', hums, '#38bdf8', '%');
-        drawLineChart('chartPres', press, '#34d399', 'hPa');
+        drawLineChart('chartTemp', temps, '#111111', '°C');
+        drawLineChart('chartHum', hums, '#333333', '%');
+        drawLineChart('chartPres', press, '#555555', 'hPa');
 
         const tbody = document.getElementById('tblBody');
         tbody.innerHTML = '';

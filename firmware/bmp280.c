@@ -38,6 +38,8 @@ void bmp280_cs_idle_high(void)
   GPIO_PinOutSet(BMP280_CS_PORT, BMP280_CS_PIN);
 }
 
+static uint32_t s_saved_ctrl = 0;
+
 static void bmp280_spi_ensure_bus(void)
 {
   /* Keep LCD CS (PC03, active HIGH) de-asserted LOW while using USART2 for BMP280 */
@@ -61,6 +63,12 @@ static void bmp280_spi_ensure_bus(void)
       | ((uint32_t)SL_MEMLCD_SPI_CLK_PIN << _GPIO_USART_CLKROUTE_PIN_SHIFT);
   }
 
+  /* Save LCD SPI config (Mode 0) and switch to Mode 3 (CLKPOL=1, CLKPHA=1) for BMP280 */
+  s_saved_ctrl = USART2->CTRL;
+  USART_BaudrateSyncSet(USART2, 0u, 500000u);
+  USART2->CTRL = (s_saved_ctrl & ~(USART_CTRL_CLKPOL | USART_CTRL_CLKPHA | USART_CTRL_SMSDELAY))
+                 | USART_CTRL_CLKPOL | USART_CTRL_CLKPHA;
+
   /* Ensure USART2 RX (PC01 MISO) is enabled and routed */
   GPIO_PinModeSet(BMP280_MISO_PORT, BMP280_MISO_PIN, gpioModeInput, 0);
   GPIO->USARTROUTE[2].RXROUTE =
@@ -72,6 +80,11 @@ static void bmp280_spi_ensure_bus(void)
 
   /* Flush any stale bytes in USART2 RX FIFO */
   USART2->CMD = USART_CMD_CLEARRX;
+}
+
+static void bmp280_spi_restore_bus(void)
+{
+  USART2->CTRL = s_saved_ctrl;
 }
 
 static void bmp280_read_regs(uint8_t reg, uint8_t *buf, uint16_t len)
@@ -86,6 +99,7 @@ static void bmp280_read_regs(uint8_t reg, uint8_t *buf, uint16_t len)
   }
 
   GPIO_PinOutSet(BMP280_CS_PORT, BMP280_CS_PIN);
+  bmp280_spi_restore_bus();
 }
 
 static void bmp280_write_reg(uint8_t reg, uint8_t val)
@@ -98,6 +112,7 @@ static void bmp280_write_reg(uint8_t reg, uint8_t val)
   (void)USART_SpiTransfer(USART2, val);
 
   GPIO_PinOutSet(BMP280_CS_PORT, BMP280_CS_PIN);
+  bmp280_spi_restore_bus();
 }
 
 static int32_t bmp280_compensate_T_int32(int32_t adc_T)
