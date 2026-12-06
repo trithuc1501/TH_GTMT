@@ -35,8 +35,8 @@ def decode_nhom7_payload(payload: bytes):
 class BleScannerApp:
     def __init__(self, root: tk.Tk):
         self.root = root
-        self.root.title("NHOM7 — BLE Scanner")
-        self.root.geometry("800x490")
+        self.root.title("NHOM7 - BLE Monitor")
+        self.root.geometry("780x460")
         self.root.configure(bg="#ffffff")
 
         self.q: queue.Queue = queue.Queue()
@@ -49,74 +49,76 @@ class BleScannerApp:
         self.start_scan()
 
     def _build_ui(self):
+        mono = ("Monospace", 9)
+        mono_bold = ("Monospace", 9, "bold")
         style = ttk.Style()
         style.theme_use("clam")
         style.configure("Treeview", background="#ffffff", foreground="#111111",
-                        fieldbackground="#ffffff", rowheight=28, font=("Sans", 9))
-        style.configure("Treeview.Heading", background="#f5f5f5", foreground="#111111",
-                        font=("Sans", 9, "bold"), relief="flat")
+                        fieldbackground="#ffffff", rowheight=26, font=mono)
+        style.configure("Treeview.Heading", background="#ececec", foreground="#111111",
+                        font=mono_bold, relief="flat")
 
         # Header
-        hdr = tk.Frame(self.root, bg="#ffffff", padx=14, pady=10)
+        hdr = tk.Frame(self.root, bg="#ffffff", padx=10, pady=8)
         hdr.pack(fill=tk.X)
 
         left = tk.Frame(hdr, bg="#ffffff")
         left.pack(side=tk.LEFT, fill=tk.X, expand=True)
         tk.Label(
-            left, text="NHÓM 7 — BLE Advertisement Scanner",
-            fg="#111111", bg="#ffffff", font=("Sans", 12, "bold"), anchor="w"
+            left, text="NHOM 7 - BLE ADVERTISEMENT MONITOR",
+            fg="#111111", bg="#ffffff", font=("Monospace", 11, "bold"), anchor="w"
         ).pack(fill=tk.X)
         tk.Label(
             left,
-            text="Phan Phi Phàm (23207092) · Nguyễn Trí Thức (23207115) · Mạc Quang Khải (23207130) · Phạm Quốc Trung (23207132)",
-            fg="#666666", bg="#ffffff", font=("Sans", 8), anchor="w"
-        ).pack(fill=tk.X, pady=(2, 0))
+            text="Phan Phi Pham (23207092) | Nguyen Tri Thuc (23207115) | Mac Quang Khai (23207130) | Pham Quoc Trung (23207132)",
+            fg="#444444", bg="#ffffff", font=("Monospace", 8), anchor="w"
+        ).pack(fill=tk.X, pady=(1, 0))
 
         btns = tk.Frame(hdr, bg="#ffffff")
         btns.pack(side=tk.RIGHT)
         btn_clear = tk.Button(
             btns, text="Clear", command=self.clear_log,
-            bg="#ffffff", fg="#111111", relief=tk.SOLID, bd=1,
-            highlightthickness=0, padx=10, pady=4, font=("Sans", 9)
+            bg="#f3f3f3", fg="#111111", relief=tk.SOLID, bd=1,
+            highlightthickness=0, padx=8, pady=2, font=mono
         )
-        btn_clear.pack(side=tk.LEFT, padx=(0, 6))
+        btn_clear.pack(side=tk.LEFT, padx=(0, 4))
 
         self.btn_toggle = tk.Button(
-            btns, text="Stop Scan", command=self.toggle_scan,
-            bg="#111111", fg="#ffffff", relief=tk.FLAT,
-            padx=12, pady=5, font=("Sans", 9, "bold")
+            btns, text="Stop", command=self.toggle_scan,
+            bg="#111111", fg="#ffffff", relief=tk.SOLID, bd=1,
+            highlightthickness=0, padx=10, pady=2, font=mono_bold
         )
         self.btn_toggle.pack(side=tk.LEFT)
 
-        tk.Frame(self.root, bg="#e5e5e5", height=1).pack(fill=tk.X, padx=14)
+        tk.Frame(self.root, bg="#222222", height=1).pack(fill=tk.X, padx=10)
 
-        # KPI Cards
-        cards = tk.Frame(self.root, bg="#ffffff", padx=14, pady=10)
-        cards.pack(fill=tk.X)
+        # Lab grid readout strip
+        cards = tk.Frame(self.root, bg="#222222", bd=1, relief=tk.SOLID)
+        cards.pack(fill=tk.X, padx=10, pady=(8, 4))
         for i in range(4):
             cards.columnconfigure(i, weight=1)
 
-        self.var_temp = tk.StringVar(value="-- °C")
+        self.var_temp = tk.StringVar(value="-- C")
         self.var_hum = tk.StringVar(value="-- %")
         self.var_press = tk.StringVar(value="-- hPa")
         self.var_rssi = tk.StringVar(value="-- dBm")
 
-        self._make_card(cards, 0, "Temperature (BLE)", self.var_temp)
-        self._make_card(cards, 1, "Humidity (BLE)", self.var_hum)
-        self._make_card(cards, 2, "Pressure (BLE)", self.var_press)
-        self._make_card(cards, 3, "Signal (RSSI)", self.var_rssi)
+        self._make_card(cards, 0, "TEMP (BLE)", self.var_temp)
+        self._make_card(cards, 1, "HUMIDITY (BLE)", self.var_hum)
+        self._make_card(cards, 2, "PRESSURE (BLE)", self.var_press)
+        self._make_card(cards, 3, "RSSI", self.var_rssi)
 
-        # Status / Meta bar
-        self.var_meta = tk.StringVar(value="Scanning for BLE device 'NHOM7'...")
+        # Status bar
+        self.var_meta = tk.StringVar(value="Scanning for 'NHOM7'...")
         lbl_meta = tk.Label(
-            self.root, textvariable=self.var_meta, fg="#555555", bg="#ffffff",
-            font=("Sans", 9), anchor="w", padx=14, pady=2
+            self.root, textvariable=self.var_meta, fg="#333333", bg="#ffffff",
+            font=("Monospace", 8), anchor="w", padx=10, pady=2
         )
         lbl_meta.pack(fill=tk.X)
 
         # Table + Scrollbar
-        tbl_wrap = tk.Frame(self.root, bg="#ffffff", padx=14)
-        tbl_wrap.pack(fill=tk.BOTH, expand=True, pady=(4, 12))
+        tbl_wrap = tk.Frame(self.root, bg="#ffffff", padx=10)
+        tbl_wrap.pack(fill=tk.BOTH, expand=True, pady=(2, 10))
 
         cols = ("time", "addr", "rssi", "seq", "temp", "hum", "press", "filter", "src", "hex")
         self.tree = ttk.Treeview(tbl_wrap, columns=cols, show="headings", height=10)
@@ -142,11 +144,10 @@ class BleScannerApp:
         sb.pack(side=tk.RIGHT, fill=tk.Y)
 
     def _make_card(self, parent, col, title, var):
-        f = tk.Frame(parent, bg="#fafafa", highlightbackground="#e2e2e2",
-                     highlightthickness=1, padx=10, pady=8)
-        f.grid(row=0, column=col, sticky="ew", padx=4)
-        tk.Label(f, text=title, fg="#666666", bg="#fafafa", font=("Sans", 8), anchor="w").pack(fill=tk.X)
-        tk.Label(f, textvariable=var, fg="#111111", bg="#fafafa", font=("Sans", 16, "bold"), anchor="w").pack(fill=tk.X, pady=(2, 0))
+        f = tk.Frame(parent, bg="#ffffff", padx=8, pady=6)
+        f.grid(row=0, column=col, sticky="ew", padx=(0 if col == 0 else 1, 0))
+        tk.Label(f, text=title, fg="#555555", bg="#ffffff", font=("Monospace", 8), anchor="w").pack(fill=tk.X)
+        tk.Label(f, textvariable=var, fg="#111111", bg="#ffffff", font=("Monospace", 14, "bold"), anchor="w").pack(fill=tk.X, pady=(2, 0))
 
     def clear_log(self):
         for item in self.tree.get_children():

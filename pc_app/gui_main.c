@@ -177,20 +177,20 @@ static gboolean on_draw_chart(GtkWidget *widget, cairo_t *cr, gpointer user_data
   }
   cairo_stroke(cr);
 
-  cairo_select_font_face(cr, "Sans", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_BOLD);
+  cairo_select_font_face(cr, "Monospace", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_BOLD);
   cairo_set_font_size(cr, 10.0);
   cairo_set_source_rgb(cr, 0.08, 0.08, 0.08);
   cairo_move_to(cr, pad_l, 15);
-  cairo_show_text(cr, "— Temp (°C)");
-  cairo_set_source_rgb(cr, 0.45, 0.45, 0.45);
-  cairo_move_to(cr, pad_l + 96, 15);
-  cairo_show_text(cr, "-- Humidity (%)");
+  cairo_show_text(cr, "[—] Temp (C)");
+  cairo_set_source_rgb(cr, 0.42, 0.42, 0.42);
+  cairo_move_to(cr, pad_l + 110, 15);
+  cairo_show_text(cr, "[--] Humidity (%)");
 
   if (g->hist_count < 2) {
-    cairo_select_font_face(cr, "Sans", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_NORMAL);
-    cairo_set_source_rgb(cr, 0.50, 0.50, 0.50);
+    cairo_select_font_face(cr, "Monospace", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_NORMAL);
+    cairo_set_source_rgb(cr, 0.45, 0.45, 0.45);
     cairo_move_to(cr, pad_l + 8, pad_t + ph / 2);
-    cairo_show_text(cr, "Waiting for sensor samples...");
+    cairo_show_text(cr, "Waiting for samples...");
     return FALSE;
   }
 
@@ -206,7 +206,7 @@ static gboolean on_draw_chart(GtkWidget *widget, cairo_t *cr, gpointer user_data
   if (h_max - h_min < 2.0) { h_min -= 1.0; h_max += 1.0; }
 
   char lbl[32];
-  cairo_select_font_face(cr, "Sans", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_NORMAL);
+  cairo_select_font_face(cr, "Monospace", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_NORMAL);
   cairo_set_font_size(cr, 9.5);
   cairo_set_source_rgb(cr, 0.15, 0.15, 0.15);
   snprintf(lbl, sizeof(lbl), "%.1f", t_max);
@@ -384,6 +384,7 @@ static void on_apply_sample(GtkButton *b, gpointer u)
 {
   (void)b;
   app_gui_t *g = (app_gui_t *)u;
+  gtk_spin_button_update(GTK_SPIN_BUTTON(g->spin_sample));
   int v = gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(g->spin_sample));
   char cmd[64];
   snprintf(cmd, sizeof(cmd), "SET_SAMPLE,%d", v);
@@ -394,6 +395,7 @@ static void on_apply_adv(GtkButton *b, gpointer u)
 {
   (void)b;
   app_gui_t *g = (app_gui_t *)u;
+  gtk_spin_button_update(GTK_SPIN_BUTTON(g->spin_adv));
   int v = gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(g->spin_adv));
   char cmd[64];
   snprintf(cmd, sizeof(cmd), "SET_ADV,%d", v);
@@ -508,37 +510,39 @@ int main(int argc, char **argv)
 
   GtkCssProvider *css = gtk_css_provider_new();
   gtk_css_provider_load_from_data(css,
+    "* { font-family: monospace; border-radius: 0px; }\n"
     "window { background: #ffffff; color: #111111; }\n"
     "label { color: #111111; }\n"
-    ".title-main { font-size: 15px; font-weight: bold; color: #111111; }\n"
-    ".subtitle { font-size: 11px; color: #666666; }\n"
-    ".section-lbl { font-size: 11px; font-weight: bold; color: #555555; }\n"
-    ".kpi-card { background: #fafafa; border: 1px solid #e2e2e2; border-radius: 6px; padding: 10px 12px; }\n"
-    ".kpi-title { font-size: 11px; color: #666666; }\n"
-    ".kpi-value { font-size: 20px; font-weight: bold; color: #111111; }\n"
-    ".btn-pri { background: #111111; color: #ffffff; border: 1px solid #111111; border-radius: 5px; padding: 5px 12px; font-weight: bold; }\n"
-    ".btn-pri:hover { background: #2c2c2c; }\n"
+    ".title-main { font-size: 13px; font-weight: bold; color: #111111; }\n"
+    ".subtitle { font-size: 10px; color: #444444; }\n"
+    ".kpi-grid { border-top: 1px solid #222222; border-left: 1px solid #222222; }\n"
+    ".kpi-card { background: #ffffff; border-right: 1px solid #222222; border-bottom: 1px solid #222222; padding: 6px 10px; }\n"
+    ".kpi-title { font-size: 10px; color: #555555; }\n"
+    ".kpi-value { font-size: 17px; font-weight: bold; color: #111111; }\n"
+    ".btn-pri { background: #111111; color: #ffffff; border: 1px solid #111111; padding: 3px 10px; font-weight: bold; }\n"
+    ".btn-pri:hover { background: #333333; }\n"
     ".btn-pri label { color: #ffffff; }\n"
-    ".btn-sec { background: #ffffff; color: #111111; border: 1px solid #d0d0d0; border-radius: 5px; padding: 4px 10px; }\n"
-    ".btn-sec:hover { background: #f2f2f2; }\n"
-    "entry, spinbutton { background: #ffffff; color: #111111; border: 1px solid #d0d0d0; border-radius: 5px; min-height: 28px; }\n"
-    "combobox button, spinbutton button { background: #fafafa; color: #111111; border: 1px solid #d0d0d0; }\n"
+    ".btn-sec { background: #f3f3f3; color: #111111; border: 1px solid #888888; padding: 3px 8px; }\n"
+    ".btn-sec:hover { background: #e4e4e4; }\n"
+    "entry, spinbutton { background: #ffffff; color: #111111; border: 1px solid #888888; min-height: 24px; padding: 0 4px; }\n"
+    "combobox button, spinbutton button { background: #f3f3f3; color: #111111; border: 1px solid #888888; }\n"
     "combobox button label { color: #111111; }\n"
-    "treeview header button { background: #f5f5f5; color: #111111; border: none; border-bottom: 1px solid #dcdcdc; border-radius: 0; font-weight: bold; padding: 5px 6px; }\n"
+    "treeview { border: 1px solid #888888; }\n"
+    "treeview header button { background: #ececec; color: #111111; border: none; border-bottom: 1px solid #222222; border-right: 1px solid #cccccc; font-weight: bold; padding: 4px 6px; }\n"
     "treeview header button label { color: #111111; }\n"
-    "separator { background: #e8e8e8; min-height: 1px; }\n",
+    "separator { background: #222222; min-height: 1px; }\n",
     -1, NULL);
   gtk_style_context_add_provider_for_screen(
     gdk_screen_get_default(), GTK_STYLE_PROVIDER(css), GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
   g_object_unref(css);
 
   app.window = gtk_window_new(GTK_WINDOW_TOPLEVEL);
-  gtk_window_set_title(GTK_WINDOW(app.window), "NHOM7 — EFR32MG21 Monitor (C)");
-  gtk_window_set_default_size(GTK_WINDOW(app.window), 900, 660);
+  gtk_window_set_title(GTK_WINDOW(app.window), "NHOM7 - EFR32MG21 DAQ (C / GTK3)");
+  gtk_window_set_default_size(GTK_WINDOW(app.window), 880, 620);
   g_signal_connect(app.window, "destroy", G_CALLBACK(gtk_main_quit), NULL);
 
-  GtkWidget *vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 10);
-  gtk_container_set_border_width(GTK_CONTAINER(vbox), 14);
+  GtkWidget *vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
+  gtk_container_set_border_width(GTK_CONTAINER(vbox), 8);
   gtk_container_add(GTK_CONTAINER(app.window), vbox);
 
   /* Header */
@@ -579,10 +583,11 @@ int main(int argc, char **argv)
 
   gtk_box_pack_start(GTK_BOX(vbox), gtk_separator_new(GTK_ORIENTATION_HORIZONTAL), FALSE, FALSE, 0);
 
-  /* KPI Cards */
+  /* KPI Cards (zero-gap bordered lab readout strip) */
   GtkWidget *grid_cards = gtk_grid_new();
+  gtk_style_context_add_class(gtk_widget_get_style_context(grid_cards), "kpi-grid");
   gtk_grid_set_column_homogeneous(GTK_GRID(grid_cards), TRUE);
-  gtk_grid_set_column_spacing(GTK_GRID(grid_cards), 10);
+  gtk_grid_set_column_spacing(GTK_GRID(grid_cards), 0);
   gtk_grid_attach(GTK_GRID(grid_cards), make_metric_card("Temp AHT20 (I2C)", &app.lbl_temp_aht), 0, 0, 1, 1);
   gtk_grid_attach(GTK_GRID(grid_cards), make_metric_card("Humidity AHT20 (I2C)", &app.lbl_hum_aht), 1, 0, 1, 1);
   gtk_grid_attach(GTK_GRID(grid_cards), make_metric_card("Pressure BMP280 (SPI)", &app.lbl_press_bmp), 2, 0, 1, 1);
