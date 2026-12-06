@@ -35,3 +35,8 @@ autogen/
 *~
 .DS_Store
 Thumbs.db
+
+# Python venv & heavy local results
+ble_scanner/.venv/
+ket_qua_cau1/
+*.zip
