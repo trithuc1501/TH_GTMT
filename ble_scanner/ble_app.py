@@ -11,25 +11,50 @@ from tkinter import ttk
 from bleak import BleakScanner
 
 COMPANY_ID = 0x1221
-TARGET_NAME = "NHOM7"
+TARGET_NAME = "NHOM07"
 FILTER_NAMES = {0: "RAW", 1: "SMA", 2: "EMA"}
 
 
+def _bcd_byte(b: int) -> int:
+    return ((b >> 4) & 0x0F) * 10 + (b & 0x0F)
+
+
 def decode_nhom7_payload(payload: bytes):
-    """Decode 10-byte NHOM7 manufacturer payload: <hHIBB."""
-    if len(payload) < 10:
-        return None
-    temp_cdeg, hum_cpct, press_pa, seq, flags = struct.unpack("<hHIBB", payload[:10])
-    return {
-        "temp_c": temp_cdeg / 100.0,
-        "hum_pct": hum_cpct / 100.0,
-        "press_hpa": press_pa / 100.0,
-        "seq": seq,
-        "filter": FILTER_NAMES.get(flags & 0x03, "?"),
-        "aht_real": bool(flags & 0x04),
-        "bmp_real": bool(flags & 0x08),
-        "raw_hex": payload[:10].hex(" ").upper(),
-    }
+    """Decode 9-byte BCD NHOM07 manufacturer payload (or legacy 10-byte <hHIBB)."""
+    if len(payload) == 9:
+        temp_cdeg = _bcd_byte(payload[0]) * 100 + _bcd_byte(payload[1])
+        hum_cpct = _bcd_byte(payload[2]) * 100 + _bcd_byte(payload[3])
+        press_pa = (_bcd_byte(payload[4]) * 10000
+                    + _bcd_byte(payload[5]) * 100
+                    + _bcd_byte(payload[6]))
+        temp_bmp_cdeg = _bcd_byte(payload[7]) * 100 + _bcd_byte(payload[8])
+        return {
+            "temp_c": temp_cdeg / 100.0,
+            "hum_pct": hum_cpct / 100.0,
+            "press_hpa": press_pa / 100.0,
+            "temp_bmp_c": temp_bmp_cdeg / 100.0,
+            "seq": "-",
+            "filter": "-",
+            "aht_real": True,
+            "bmp_real": True,
+            "raw_dec": (
+                f"T1={temp_cdeg / 100.0:.2f} H={hum_cpct / 100.0:.2f} "
+                f"P={press_pa / 100.0:.2f} T2={temp_bmp_cdeg / 100.0:.2f}"
+            ),
+        }
+    elif len(payload) >= 10:
+        temp_cdeg, hum_cpct, press_pa, seq, flags = struct.unpack("<hHIBB", payload[:10])
+        return {
+            "temp_c": temp_cdeg / 100.0,
+            "hum_pct": hum_cpct / 100.0,
+            "press_hpa": press_pa / 100.0,
+            "seq": seq,
+            "filter": FILTER_NAMES.get(flags & 0x03, "?"),
+            "aht_real": bool(flags & 0x04),
+            "bmp_real": bool(flags & 0x08),
+            "raw_dec": f"T={temp_cdeg / 100.0:.2f} H={hum_cpct / 100.0:.2f} P={press_pa / 100.0:.2f}",
+        }
+    return None
 
 
 class BleScannerApp:
@@ -120,7 +145,7 @@ class BleScannerApp:
         tbl_wrap = tk.Frame(self.root, bg="#ffffff", padx=10)
         tbl_wrap.pack(fill=tk.BOTH, expand=True, pady=(2, 10))
 
-        cols = ("time", "addr", "rssi", "seq", "temp", "hum", "press", "filter", "src", "hex")
+        cols = ("time", "addr", "rssi", "seq", "temp", "hum", "press", "filter", "src", "dec")
         self.tree = ttk.Treeview(tbl_wrap, columns=cols, show="headings", height=10)
         headers = [
             ("time", "Time", 70),
@@ -132,7 +157,7 @@ class BleScannerApp:
             ("press", "Pres(hPa)", 80),
             ("filter", "Filter", 50),
             ("src", "Source", 60),
-            ("hex", "Payload Hex", 150),
+            ("dec", "Payload (Dec)", 260),
         ]
         for key, title, width in headers:
             self.tree.heading(key, text=title)
@@ -165,7 +190,7 @@ class BleScannerApp:
         self.scanning = True
         self.stop_event.clear()
         self.btn_toggle.configure(text="Stop Scan", bg="#111111", fg="#ffffff")
-        self.var_meta.set("Scanning for BLE device 'NHOM7'...")
+        self.var_meta.set("Scanning for BLE device 'NHOM07'...")
         self.worker_thread = threading.Thread(target=self._run_ble_loop, daemon=True)
         self.worker_thread.start()
 
@@ -222,7 +247,7 @@ class BleScannerApp:
                     values=(
                         data["time"], data["addr"], f"{data['rssi']} dBm", data["seq"],
                         f"{data['temp_c']:.2f}", f"{data['hum_pct']:.2f}", f"{data['press_hpa']:.2f}",
-                        data["filter"], src, data["raw_hex"],
+                        data["filter"], src, data["raw_dec"],
                     ),
                 )
                 children = self.tree.get_children()

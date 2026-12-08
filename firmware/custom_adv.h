@@ -10,7 +10,7 @@ extern "C" {
 #endif
 
 #define ADV_COMPANY_ID  0x1221u
-#define ADV_DEVICE_NAME "NHOM7"
+#define ADV_DEVICE_NAME "NHOM07"
 
 void custom_adv_init(uint16_t interval_ms);
 void custom_adv_update(const sensor_reading_t *reading, uint8_t filter_mode);
