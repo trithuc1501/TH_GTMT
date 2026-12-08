@@ -71,31 +71,42 @@ void lcd_ui_update(const sensor_reading_t *r, const sys_config_t *cfg)
 
   GLIB_clear(&s_glib_ctx);
 
-  snprintf(line, sizeof(line), "NHOM7 #%lu", (unsigned long)r->seq);
+  snprintf(line, sizeof(line), "NHOM7 N%u #%lu",
+           (unsigned int)cfg->node_id, (unsigned long)r->seq);
   GLIB_drawStringOnLine(&s_glib_ctx, line, 0, GLIB_ALIGN_LEFT, 2, 2, true);
   GLIB_drawStringOnLine(&s_glib_ctx, "---------------------", 1, GLIB_ALIGN_LEFT, 2, 2, true);
 
   if (cfg->display_mask & DISPLAY_MASK_AHT20) {
-    fmt_fixed2(num, sizeof(num), r->temp_aht_cdeg);
-    snprintf(line, sizeof(line), "Temp: %s C", num);
-    GLIB_drawStringOnLine(&s_glib_ctx, line, 2, GLIB_ALIGN_LEFT, 2, 2, true);
+    if (r->aht_real || r->is_mock) {
+      fmt_fixed2(num, sizeof(num), r->temp_aht_cdeg);
+      snprintf(line, sizeof(line), "Temp: %s C", num);
+      GLIB_drawStringOnLine(&s_glib_ctx, line, 2, GLIB_ALIGN_LEFT, 2, 2, true);
 
-    fmt_fixed2(num, sizeof(num), (int32_t)r->hum_aht_cpct);
-    snprintf(line, sizeof(line), "Humi: %s %%", num);
-    GLIB_drawStringOnLine(&s_glib_ctx, line, 3, GLIB_ALIGN_LEFT, 2, 2, true);
+      fmt_fixed2(num, sizeof(num), (int32_t)r->hum_aht_cpct);
+      snprintf(line, sizeof(line), "Humi: %s %%", num);
+      GLIB_drawStringOnLine(&s_glib_ctx, line, 3, GLIB_ALIGN_LEFT, 2, 2, true);
+    } else {
+      GLIB_drawStringOnLine(&s_glib_ctx, "Temp: --", 2, GLIB_ALIGN_LEFT, 2, 2, true);
+      GLIB_drawStringOnLine(&s_glib_ctx, "Humi: --", 3, GLIB_ALIGN_LEFT, 2, 2, true);
+    }
   } else {
     GLIB_drawStringOnLine(&s_glib_ctx, "AHT20: [HIDDEN]", 2, GLIB_ALIGN_LEFT, 2, 2, true);
     GLIB_drawStringOnLine(&s_glib_ctx, " ", 3, GLIB_ALIGN_LEFT, 2, 2, true);
   }
 
   if (cfg->display_mask & DISPLAY_MASK_BMP280) {
-    fmt_fixed2(num, sizeof(num), (int32_t)r->press_bmp_pa);
-    snprintf(line, sizeof(line), "Pres: %s hPa", num);
-    GLIB_drawStringOnLine(&s_glib_ctx, line, 4, GLIB_ALIGN_LEFT, 2, 2, true);
+    if (r->bmp_real || r->is_mock) {
+      fmt_fixed2(num, sizeof(num), (int32_t)r->press_bmp_pa);
+      snprintf(line, sizeof(line), "Pres: %s hPa", num);
+      GLIB_drawStringOnLine(&s_glib_ctx, line, 4, GLIB_ALIGN_LEFT, 2, 2, true);
 
-    fmt_fixed2(num, sizeof(num), r->temp_bmp_cdeg);
-    snprintf(line, sizeof(line), "Tbmp: %s C", num);
-    GLIB_drawStringOnLine(&s_glib_ctx, line, 5, GLIB_ALIGN_LEFT, 2, 2, true);
+      fmt_fixed2(num, sizeof(num), r->temp_bmp_cdeg);
+      snprintf(line, sizeof(line), "Tbmp: %s C", num);
+      GLIB_drawStringOnLine(&s_glib_ctx, line, 5, GLIB_ALIGN_LEFT, 2, 2, true);
+    } else {
+      GLIB_drawStringOnLine(&s_glib_ctx, "Pres: --", 4, GLIB_ALIGN_LEFT, 2, 2, true);
+      GLIB_drawStringOnLine(&s_glib_ctx, "Tbmp: --", 5, GLIB_ALIGN_LEFT, 2, 2, true);
+    }
   } else {
     GLIB_drawStringOnLine(&s_glib_ctx, "BMP280: [HIDDEN]", 4, GLIB_ALIGN_LEFT, 2, 2, true);
     GLIB_drawStringOnLine(&s_glib_ctx, " ", 5, GLIB_ALIGN_LEFT, 2, 2, true);
@@ -106,7 +117,8 @@ void lcd_ui_update(const sensor_reading_t *r, const sys_config_t *cfg)
   snprintf(line, sizeof(line), "Smp : %lu ms", (unsigned long)cfg->sample_period_ms);
   GLIB_drawStringOnLine(&s_glib_ctx, line, 7, GLIB_ALIGN_LEFT, 2, 2, true);
 
-  snprintf(line, sizeof(line), "Adv : %u ms", (unsigned int)cfg->adv_interval_ms);
+  snprintf(line, sizeof(line), "Adv:%ums Tx1m:%d",
+           (unsigned int)cfg->adv_interval_ms, (int)cfg->tx_power_1m);
   GLIB_drawStringOnLine(&s_glib_ctx, line, 8, GLIB_ALIGN_LEFT, 2, 2, true);
 
   snprintf(line, sizeof(line), "Filt: %s  Src:%s",

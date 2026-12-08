@@ -36,7 +36,14 @@ autogen/
 .DS_Store
 Thumbs.db
 
-# Python venv & heavy local results
+# Python venv, bytecode & heavy local results
 ble_scanner/.venv/
+__pycache__/
+*.pyc
 ket_qua_cau1/
 *.zip
+
+# Android / Gradle build artifacts
+.gradle/
+local.properties
+*.apk

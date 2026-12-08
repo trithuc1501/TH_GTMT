@@ -52,7 +52,11 @@ static void current_iso_timestamp(char *buf, size_t sz)
 {
   time_t now = time(NULL);
   struct tm tm_now;
+#ifdef _WIN32
+  localtime_s(&tm_now, &now);
+#else
   localtime_r(&now, &tm_now);
+#endif
   strftime(buf, sz, "%Y-%m-%dT%H:%M:%S", &tm_now);
 }
 
@@ -331,6 +335,16 @@ static gboolean on_poll_timer(gpointer user_data)
 
   char chunk[256];
   int n = serial_read_nonblock(g->port, chunk, sizeof(chunk));
+  if (n < 0) {
+    serial_close(g->port);
+    g->port = SERIAL_INVALID_HANDLE;
+    g->rx_len = 0;
+    gtk_button_set_label(GTK_BUTTON(g->btn_connect), "Connect");
+    gtk_label_set_text(GTK_LABEL(g->lbl_status), "Disconnected");
+    set_log(g, "Serial connection lost. Click Connect to reconnect.");
+    db_log_event("WARN", "Serial connection lost (GUI)");
+    return G_SOURCE_CONTINUE;
+  }
   if (n > 0) {
     for (int i = 0; i < n; i++) {
       char c = chunk[i];
@@ -561,9 +575,11 @@ int main(int argc, char **argv)
   gtk_box_pack_start(GTK_BOX(vbox_title), lbl_members, FALSE, FALSE, 0);
   gtk_box_pack_start(GTK_BOX(hbox_hdr), vbox_title, TRUE, TRUE, 0);
 
+  char default_port[64];
+  serial_detect_default_port(default_port, sizeof(default_port));
   app.entry_port = gtk_entry_new();
-  gtk_entry_set_width_chars(GTK_ENTRY(app.entry_port), 13);
-  gtk_entry_set_text(GTK_ENTRY(app.entry_port), argc > 1 ? argv[1] : "/dev/ttyACM0");
+  gtk_entry_set_width_chars(GTK_ENTRY(app.entry_port), 16);
+  gtk_entry_set_text(GTK_ENTRY(app.entry_port), argc > 1 ? argv[1] : default_port);
   gtk_box_pack_start(GTK_BOX(hbox_hdr), app.entry_port, FALSE, FALSE, 0);
 
   app.combo_baud = gtk_combo_box_text_new();

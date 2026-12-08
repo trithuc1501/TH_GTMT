@@ -31,30 +31,37 @@
 
 ---
 
-## 3. Cách nạp code & chạy hệ thống
+## 3. Cài đặt nhanh & chạy trên mọi máy (Linux / macOS / Windows)
+
+### Cài thư viện cần thiết (1 lần duy nhất)
+- **Ubuntu/Debian:** `sudo apt install build-essential libssl-dev libgtk-3-dev pkg-config python3-venv python3-tk`
+- **macOS:** `brew install openssl gtk+3 pkg-config python-tk`
+- **Windows (MSYS2 UCRT64):** `pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-gtk3 mingw-w64-ucrt-x86_64-pkgconf make`
 
 ### Nạp firmware xuống board
 ```bash
-bash flash.sh          # Board thường (không có bootloader)
-bash flash.sh boot     # Board có sẵn Gecko Bootloader (0x4000)
+bash flash.sh                      # Tự dò Commander & file *_0x0000.s37
+bash flash.sh boot                 # Board có sẵn Gecko Bootloader (0x4000)
+bash flash.sh /duong/dan/fw.s37    # Hoặc chỉ định trực tiếp file .s37
 ```
 
 ### Build & chạy App PC (C)
 ```bash
 cd pc_app
-make
-./nhom7_gui /dev/ttyACM0   # Mở app -> bấm Connect
+make                 # Tự build nhom7_pc (CLI) + nhom7_gui (GTK3 nếu có)
+./nhom7_gui          # Tự dò cổng COM/ttyACM/cu.usbmodem -> bấm Connect
+# Hoặc chỉ định cổng thủ công: ./nhom7_gui /dev/ttyACM0  |  ./nhom7_pc --port COM7
 ```
 
 ### Chạy App quét BLE
 ```bash
-rfkill unblock bluetooth
-bash ble_scanner/run_ble_scanner.sh
+bash ble_scanner/run_ble_scanner.sh   # Tự tạo .venv & cài bleak nếu chưa có
+# Windows (PowerShell): pip install -r ble_scanner/requirements.txt && python ble_scanner/ble_app.py
 ```
 
 ### Chạy Web Dashboard (tùy chọn)
 ```bash
-bash web_dashboard/run_dashboard.sh
+bash web_dashboard/run_dashboard.sh        # Mặc định cổng 8080 (hoặc truyền cổng khác: ... 8081)
 # Mở http://localhost:8080
 ```
 

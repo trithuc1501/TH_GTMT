@@ -87,10 +87,83 @@ static bool https_request(const cloud_config_t *cfg,
                           size_t resp_sz,
                           int *out_status)
 {
-  (void)cfg; (void)method; (void)path; (void)body;
   if (resp_buf && resp_sz > 0) resp_buf[0] = '\0';
   if (out_status) *out_status = 0;
-  return false;
+
+  wchar_t whost[256] = { 0 }, wpath[512] = { 0 }, wmethod[16] = { 0 };
+  MultiByteToWideChar(CP_UTF8, 0, cfg->host, -1, whost, 256);
+  MultiByteToWideChar(CP_UTF8, 0, path, -1, wpath, 512);
+  MultiByteToWideChar(CP_UTF8, 0, method, -1, wmethod, 16);
+
+  HINTERNET hSession = WinHttpOpen(L"NHOM7-PC/1.0",
+                                   WINHTTP_ACCESS_TYPE_DEFAULT_PROXY,
+                                   WINHTTP_NO_PROXY_NAME,
+                                   WINHTTP_NO_PROXY_BYPASS, 0);
+  if (!hSession) return false;
+  WinHttpSetTimeouts(hSession, 4000, 4000, 4000, 4000);
+
+  HINTERNET hConnect = WinHttpConnect(hSession, whost, INTERNET_DEFAULT_HTTPS_PORT, 0);
+  if (!hConnect) {
+    WinHttpCloseHandle(hSession);
+    return false;
+  }
+
+  HINTERNET hRequest = WinHttpOpenRequest(hConnect, wmethod, wpath, NULL,
+                                          WINHTTP_NO_REFERER,
+                                          WINHTTP_DEFAULT_ACCEPT_TYPES,
+                                          WINHTTP_FLAG_SECURE);
+  if (!hRequest) {
+    WinHttpCloseHandle(hConnect);
+    WinHttpCloseHandle(hSession);
+    return false;
+  }
+
+  char hdr_a[1024];
+  wchar_t hdr_w[1024];
+  DWORD body_len = body ? (DWORD)strlen(body) : 0;
+  if (body && body_len > 0) {
+    snprintf(hdr_a, sizeof(hdr_a),
+             "apikey: %s\r\nAuthorization: Bearer %s\r\n"
+             "Content-Type: application/json\r\nPrefer: return=minimal\r\n",
+             cfg->api_key, cfg->api_key);
+  } else {
+    snprintf(hdr_a, sizeof(hdr_a),
+             "apikey: %s\r\nAuthorization: Bearer %s\r\nAccept: application/json\r\n",
+             cfg->api_key, cfg->api_key);
+  }
+  MultiByteToWideChar(CP_UTF8, 0, hdr_a, -1, hdr_w, 1024);
+
+  BOOL ok = WinHttpSendRequest(hRequest, hdr_w, (DWORD)-1L,
+                               (LPVOID)(body_len > 0 ? body : WINHTTP_NO_REQUEST_DATA),
+                               body_len, body_len, 0);
+  if (ok) ok = WinHttpReceiveResponse(hRequest, NULL);
+
+  DWORD status = 0;
+  DWORD sz = sizeof(status);
+  if (ok) {
+    WinHttpQueryHeaders(hRequest,
+                        WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER,
+                        WINHTTP_HEADER_NAME_BY_INDEX, &status, &sz,
+                        WINHTTP_NO_HEADER_INDEX);
+    if (out_status) *out_status = (int)status;
+
+    if (resp_buf && resp_sz > 1) {
+      size_t total = 0;
+      DWORD avail = 0;
+      while (WinHttpQueryDataAvailable(hRequest, &avail) && avail > 0 && total + 1 < resp_sz) {
+        DWORD to_read = (avail < resp_sz - 1 - total) ? avail : (DWORD)(resp_sz - 1 - total);
+        DWORD got = 0;
+        if (!WinHttpReadData(hRequest, resp_buf + total, to_read, &got) || got == 0) break;
+        total += got;
+      }
+      resp_buf[total] = '\0';
+    }
+  }
+
+  WinHttpCloseHandle(hRequest);
+  WinHttpCloseHandle(hConnect);
+  WinHttpCloseHandle(hSession);
+  return ok && status >= 200 && status < 300;
 }
 
 #else /* Linux / POSIX with OpenSSL */

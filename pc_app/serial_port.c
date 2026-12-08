@@ -90,10 +90,26 @@ bool serial_is_open(serial_handle_t h)
   return h != INVALID_HANDLE_VALUE;
 }
 
-#else /* POSIX / Linux */
+void serial_detect_default_port(char *out, size_t out_sz)
+{
+  char target[256];
+  if (!out || out_sz == 0) return;
+  for (int i = 1; i <= 32; i++) {
+    char name[16];
+    snprintf(name, sizeof(name), "COM%d", i);
+    if (QueryDosDeviceA(name, target, (DWORD)sizeof(target)) > 0) {
+      snprintf(out, out_sz, "%s", name);
+      return;
+    }
+  }
+  snprintf(out, out_sz, "COM3");
+}
+
+#else /* POSIX / Linux / macOS */
 
 #include <errno.h>
 #include <fcntl.h>
+#include <glob.h>
 #include <poll.h>
 #include <termios.h>
 #include <unistd.h>
@@ -211,6 +227,37 @@ int serial_read_nonblock(serial_handle_t h, char *buf, size_t max_len)
 bool serial_is_open(serial_handle_t h)
 {
   return h >= 0;
+}
+
+void serial_detect_default_port(char *out, size_t out_sz)
+{
+  if (!out || out_sz == 0) return;
+#ifdef __APPLE__
+  const char *patterns[] = { "/dev/cu.usbmodem*", "/dev/cu.usbserial*", NULL };
+  for (int p = 0; patterns[p] != NULL; p++) {
+    glob_t g;
+    if (glob(patterns[p], 0, NULL, &g) == 0 && g.gl_pathc > 0) {
+      snprintf(out, out_sz, "%s", g.gl_pathv[0]);
+      globfree(&g);
+      return;
+    }
+    globfree(&g);
+  }
+  snprintf(out, out_sz, "/dev/cu.usbmodem00001");
+#else
+  const char *prefixes[] = { "/dev/ttyACM", "/dev/ttyUSB", NULL };
+  for (int p = 0; prefixes[p] != NULL; p++) {
+    for (int i = 0; i < 10; i++) {
+      char cand[32];
+      snprintf(cand, sizeof(cand), "%s%d", prefixes[p], i);
+      if (access(cand, F_OK) == 0) {
+        snprintf(out, out_sz, "%s", cand);
+        return;
+      }
+    }
+  }
+  snprintf(out, out_sz, "/dev/ttyACM0");
+#endif
 }
 
 #endif

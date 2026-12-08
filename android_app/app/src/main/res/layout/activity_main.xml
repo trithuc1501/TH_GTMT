@@ -1,0 +1,311 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#FFFFFF"
+    android:padding="10dp">
+
+    <!-- Header Bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingBottom="8dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="NHOM 7 · BLE POS"
+                android:textColor="#111111"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:fontFamily="monospace" />
+
+            <TextView
+                android:id="@+id/tvSubtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0/3 Nodes · Scale 1.0m/o · n=2.2"
+                android:textColor="#555555"
+                android:textSize="10sp"
+                android:fontFamily="monospace" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/btnMode"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="LIVE"
+            android:textColor="#FFFFFF"
+            android:background="#111111"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="6dp"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:fontFamily="monospace"
+            android:layout_marginEnd="6dp" />
+
+        <TextView
+            android:id="@+id/btnSettings"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="CAL"
+            android:textColor="#111111"
+            android:background="@drawable/bg_btn_outline"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="6dp"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:fontFamily="monospace"
+            android:layout_marginEnd="6dp" />
+
+        <TextView
+            android:id="@+id/btnScan"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="STOP"
+            android:textColor="#111111"
+            android:background="@drawable/bg_btn_outline"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="6dp"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:fontFamily="monospace" />
+    </LinearLayout>
+
+    <!-- Hero Position Banner -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:background="#111111"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="10dp"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="8dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvRoom"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="DANG CHO 3 NODE..."
+                android:textColor="#FFFFFF"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:fontFamily="monospace" />
+
+            <TextView
+                android:id="@+id/tvCoord"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Toa do: (-- , --)"
+                android:textColor="#D1D5DB"
+                android:textSize="11sp"
+                android:fontFamily="monospace" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/btnCircles"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="VONG d: ON"
+            android:textColor="#111111"
+            android:background="#FFFFFF"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="5dp"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:fontFamily="monospace" />
+    </LinearLayout>
+
+    <!-- 2D 8x8 Map -->
+    <com.nhom7.blepositioning.IndoorMapView
+        android:id="@+id/indoorMap"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@drawable/bg_card" />
+
+    <!-- 3 Node Cards Strip -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="8dp">
+
+        <!-- Node 1 Card -->
+        <LinearLayout
+            android:id="@+id/cardNode1"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:background="@drawable/bg_card"
+            android:padding="7dp"
+            android:layout_marginEnd="4dp">
+
+            <TextView
+                android:id="@+id/tvN1Hdr"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="N1 [OFF]"
+                android:textColor="#6B7280"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:fontFamily="monospace" />
+
+            <TextView
+                android:id="@+id/tvN1Temp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="-- °C"
+                android:textColor="#111111"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:fontFamily="monospace" />
+
+            <TextView
+                android:id="@+id/tvN1Hum"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="-- %"
+                android:textColor="#111111"
+                android:textSize="13sp"
+                android:fontFamily="monospace" />
+
+            <TextView
+                android:id="@+id/tvN1Rssi"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="-- dBm | --m"
+                android:textColor="#555555"
+                android:textSize="9sp"
+                android:fontFamily="monospace" />
+        </LinearLayout>
+
+        <!-- Node 2 Card -->
+        <LinearLayout
+            android:id="@+id/cardNode2"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:background="@drawable/bg_card"
+            android:padding="7dp"
+            android:layout_marginHorizontal="2dp">
+
+            <TextView
+                android:id="@+id/tvN2Hdr"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="N2 [OFF]"
+                android:textColor="#6B7280"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:fontFamily="monospace" />
+
+            <TextView
+                android:id="@+id/tvN2Temp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="-- °C"
+                android:textColor="#111111"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:fontFamily="monospace" />
+
+            <TextView
+                android:id="@+id/tvN2Hum"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="-- %"
+                android:textColor="#111111"
+                android:textSize="13sp"
+                android:fontFamily="monospace" />
+
+            <TextView
+                android:id="@+id/tvN2Rssi"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="-- dBm | --m"
+                android:textColor="#555555"
+                android:textSize="9sp"
+                android:fontFamily="monospace" />
+        </LinearLayout>
+
+        <!-- Node 3 Card -->
+        <LinearLayout
+            android:id="@+id/cardNode3"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:background="@drawable/bg_card"
+            android:padding="7dp"
+            android:layout_marginStart="4dp">
+
+            <TextView
+                android:id="@+id/tvN3Hdr"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="N3 [OFF]"
+                android:textColor="#6B7280"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:fontFamily="monospace" />
+
+            <TextView
+                android:id="@+id/tvN3Temp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="-- °C"
+                android:textColor="#111111"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:fontFamily="monospace" />
+
+            <TextView
+                android:id="@+id/tvN3Hum"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="-- %"
+                android:textColor="#111111"
+                android:textSize="13sp"
+                android:fontFamily="monospace" />
+
+            <TextView
+                android:id="@+id/tvN3Rssi"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="-- dBm | --m"
+                android:textColor="#555555"
+                android:textSize="9sp"
+                android:fontFamily="monospace" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Footer Status -->
+    <TextView
+        android:id="@+id/tvStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Cham vao the Node de Calibrate 1m nhanh."
+        android:textColor="#555555"
+        android:textSize="10sp"
+        android:fontFamily="monospace"
+        android:paddingTop="6dp" />
+</LinearLayout>

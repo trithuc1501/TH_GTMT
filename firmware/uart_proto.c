@@ -261,6 +261,30 @@ static void process_frame(char *line)
     return;
   }
 
+  if (strcmp(cmd, "SET_NODE") == 0) {
+    long nid = 0;
+    if (!parse_long(arg1, &nid) || nid < 1 || nid > 9) {
+      send_err("RANGE_NODE");
+      return;
+    }
+    g_sys_cfg.node_id = (uint8_t)nid;
+    send_ack("SET_NODE", nid);
+    if (s_cfg_cb) s_cfg_cb();
+    return;
+  }
+
+  if (strcmp(cmd, "SET_TX1M") == 0) {
+    long tx1m = 0;
+    if (!parse_long(arg1, &tx1m) || tx1m < -120 || tx1m > -20) {
+      send_err("RANGE_TX1M");
+      return;
+    }
+    g_sys_cfg.tx_power_1m = (int8_t)tx1m;
+    send_ack("SET_TX1M", tx1m);
+    if (s_cfg_cb) s_cfg_cb();
+    return;
+  }
+
   if (strcmp(cmd, "SET_MOCK_OFF") == 0) {
     long dt = 0, dh = 0, dp = 0;
     if (!parse_long(arg1, &dt) || !parse_long(arg2, &dh) || !parse_long(arg3, &dp)) {

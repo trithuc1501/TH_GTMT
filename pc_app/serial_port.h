@@ -18,5 +18,6 @@ void serial_close(serial_handle_t h);
 int serial_write_all(serial_handle_t h, const char *data, size_t len);
 int serial_read_nonblock(serial_handle_t h, char *buf, size_t max_len);
 bool serial_is_open(serial_handle_t h);
+void serial_detect_default_port(char *out, size_t out_sz);
 
 #endif /* SERIAL_PORT_H */

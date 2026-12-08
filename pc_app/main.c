@@ -182,11 +182,9 @@ static void handle_user_line(const char *line,
 
 int main(int argc, char **argv)
 {
-#ifdef _WIN32
-  const char *port_name = "COM7";
-#else
-  const char *port_name = "/dev/ttyACM0";
-#endif
+  char detected_port[64];
+  serial_detect_default_port(detected_port, sizeof(detected_port));
+  const char *port_name = detected_port;
   const char *db_path = "nhom7_data.db";
   const char *json_path = "../web_dashboard/data.json";
   int smoke_seconds = 0;

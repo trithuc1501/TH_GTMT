@@ -190,8 +190,10 @@ bool sensors_finish_async_read(sensor_reading_t *out)
     }
   }
 
+  bool any_real = aht.valid || bmp.valid;
+
 #if SENSORS_AUTO_MOCK_FALLBACK
-  if (!aht.valid || !bmp.valid) {
+  if (!any_real) {
     step_realistic_ambient();
   }
 #endif
@@ -199,7 +201,7 @@ bool sensors_finish_async_read(sensor_reading_t *out)
   if (aht.valid) {
     raw_taht = aht.temp_cdeg;
     raw_haht = (int32_t)aht.hum_cpct;
-  } else {
+  } else if (!any_real) {
 #if SENSORS_AUTO_MOCK_FALLBACK
     /* AHT20 datasheet-like resolution & RMS noise: ~+-0.04 C, ~+-0.18 %RH */
     raw_taht = (s_amb_temp_mdeg / 10) + gauss_noise(6) + s_mock_temp_off;
@@ -210,12 +212,16 @@ bool sensors_finish_async_read(sensor_reading_t *out)
     raw_taht = 0;
     raw_haht = 0;
 #endif
+  } else {
+    /* Only BMP280 is attached on this node: do not inject mock AHT20 values */
+    raw_taht = 0;
+    raw_haht = 0;
   }
 
   if (bmp.valid) {
     raw_tbmp = bmp.temp_cdeg;
     raw_pbmp = bmp.press_pa;
-  } else {
+  } else if (!any_real) {
 #if SENSORS_AUTO_MOCK_FALLBACK
     /* BMP280 independent measurement noise: ~+-0.03 C, ~+-0.06 hPa (6 Pa) */
     raw_tbmp = ((s_amb_temp_mdeg + s_bmp_bias_mdeg) / 10) + gauss_noise(4) + s_mock_temp_off;
@@ -225,16 +231,20 @@ bool sensors_finish_async_read(sensor_reading_t *out)
     raw_tbmp = 0;
     raw_pbmp = 0;
 #endif
+  } else {
+    /* Only AHT20 is attached on this node (e.g. Cau 2 node): leave BMP280 at 0 */
+    raw_tbmp = 0;
+    raw_pbmp = 0;
   }
 
   out->seq           = s_seq;
-  out->temp_aht_cdeg = apply_filter(&s_f_temp_aht, raw_taht, s_active_filter);
-  out->hum_aht_cpct  = (uint32_t)apply_filter(&s_f_hum_aht, raw_haht, s_active_filter);
-  out->press_bmp_pa  = (uint32_t)apply_filter(&s_f_press_bmp, (int32_t)raw_pbmp, s_active_filter);
-  out->temp_bmp_cdeg = apply_filter(&s_f_temp_bmp, raw_tbmp, s_active_filter);
+  out->temp_aht_cdeg = (aht.valid || !any_real) ? apply_filter(&s_f_temp_aht, raw_taht, s_active_filter) : 0;
+  out->hum_aht_cpct  = (aht.valid || !any_real) ? (uint32_t)apply_filter(&s_f_hum_aht, raw_haht, s_active_filter) : 0u;
+  out->press_bmp_pa  = (bmp.valid || !any_real) ? (uint32_t)apply_filter(&s_f_press_bmp, (int32_t)raw_pbmp, s_active_filter) : 0u;
+  out->temp_bmp_cdeg = (bmp.valid || !any_real) ? apply_filter(&s_f_temp_bmp, raw_tbmp, s_active_filter) : 0;
   out->aht_real      = aht.valid;
   out->bmp_real      = bmp.valid;
-  out->is_mock       = !(aht.valid && bmp.valid);
+  out->is_mock       = !any_real;
   return true;
 }
 

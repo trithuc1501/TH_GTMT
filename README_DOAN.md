@@ -4,9 +4,8 @@ Hệ thống đo & thu nhận dữ liệu môi trường (Nhiệt độ, Độ �
 ---
 
 ## 1. Cấu trúc thư mục
-- **Firmware EFR32xG21 (Simplicity Studio 6 / VS Code):**
-  - `/home/trithuc/SimplicityStudio/v6_workspace/bt_soc_empty/`
-  - Bản sao các file nguồn firmware trong repo: `firmware/`
+- **Firmware EFR32xG21 (Simplicity Studio 5/6 / VS Code):**
+  - Nguồn firmware trong repo: `firmware/` (import/copy vào project `bt_soc_empty` trong Simplicity Studio của máy bạn)
 - **App PC viết bằng C (Linux / Windows):**
   - `pc_app/` (`main.c`, `serial_port.c/.h`, `proto.c/.h`, `db.c/.h`, `cloud_sync.c/.h`, `third_party/sqlite3.*`, `Makefile`)
 - **Web Dashboard đồ thị & Giải mã BLE Advertising:**
@@ -43,9 +42,9 @@ Hệ thống đo & thu nhận dữ liệu môi trường (Nhiệt độ, Độ �
 
 ### Bước 1: Biên dịch & chạy App PC (`pc_app`)
 ```bash
-cd /home/trithuc/Projects/th_gtmt/pc_app
+cd pc_app
 make
-./nhom7_pc --port /dev/ttyACM0
+./nhom7_pc                     # Tự dò cổng serial (hoặc: ./nhom7_pc --port /dev/ttyACM0)
 ```
 Các lệnh điều khiển nhanh khi đang chạy:
 - `1 <ms>` : Đổi chu kỳ lấy mẫu (`500..60000` ms) — phản ánh ngay lên **Memory LCD**
@@ -67,7 +66,7 @@ Các lệnh điều khiển nhanh khi đang chạy:
 
 ### Bước 3: Mở Web Dashboard & Giải mã BLE
 ```bash
-cd /home/trithuc/Projects/th_gtmt/web_dashboard
+cd web_dashboard
 ./run_dashboard.sh
 ```
 Mở trình duyệt tại `http://localhost:8080`:

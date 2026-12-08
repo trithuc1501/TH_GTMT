@@ -19,7 +19,15 @@ extern "C" {
 
 #define ADV_INTERVAL_MIN_MS         100u
 #define ADV_INTERVAL_MAX_MS         10000u
-#define ADV_INTERVAL_DEFAULT_MS     500u
+#define ADV_INTERVAL_DEFAULT_MS     150u
+
+/* Cau 2 BLE Indoor Positioning defaults (change NODE_ID_DEFAULT to 1, 2, or 3 per board,
+ * or configure dynamically via UART: $SET_NODE,<1..9> and $SET_TX1M,<-120..-20>) */
+#ifndef NODE_ID_DEFAULT
+#define NODE_ID_DEFAULT             1u
+#endif
+#define ADV_TX_POWER_TENTH_DBM      0     /* 0.0 dBm fixed TX power for uniform RSSI across 3 nodes */
+#define ADV_TX_POWER_1M_DEFAULT     (-59) /* Calibrated RSSI (dBm) at 1 meter */
 
 typedef enum {
   FILTER_RAW = 0,
@@ -36,6 +44,8 @@ typedef struct {
   uint16_t adv_interval_ms;
   sensor_filter_t filter_mode;
   uint8_t display_mask;
+  uint8_t node_id;
+  int8_t  tx_power_1m;
 } sys_config_t;
 
 typedef struct {

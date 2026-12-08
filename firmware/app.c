@@ -20,7 +20,9 @@ sys_config_t g_sys_cfg = {
   .sample_period_ms = SAMPLE_PERIOD_DEFAULT_MS,
   .adv_interval_ms  = ADV_INTERVAL_DEFAULT_MS,
   .filter_mode      = FILTER_EMA,
-  .display_mask     = DISPLAY_MASK_ALL
+  .display_mask     = DISPLAY_MASK_ALL,
+  .node_id          = NODE_ID_DEFAULT,
+  .tx_power_1m      = ADV_TX_POWER_1M_DEFAULT
 };
 
 static app_timer_t s_sample_timer;
@@ -80,6 +82,7 @@ static void restart_sample_timer(void)
 static void on_uart_cfg_changed(void)
 {
   restart_sample_timer();
+  custom_adv_set_node(g_sys_cfg.node_id, g_sys_cfg.tx_power_1m);
   if (s_have_reading) {
     lcd_ui_update(&s_last_reading, &g_sys_cfg);
     custom_adv_update(&s_last_reading, (uint8_t)g_sys_cfg.filter_mode);
@@ -110,11 +113,11 @@ void sl_bt_on_event(sl_bt_msg_t *evt)
 {
   switch (SL_BT_MSG_ID(evt->header)) {
     case sl_bt_evt_system_boot_id:
-      custom_adv_init(g_sys_cfg.adv_interval_ms);
+      custom_adv_init(g_sys_cfg.adv_interval_ms, g_sys_cfg.node_id, g_sys_cfg.tx_power_1m);
       if (s_have_reading) {
         custom_adv_update(&s_last_reading, (uint8_t)g_sys_cfg.filter_mode);
       }
-      uart_proto_send_info("BLE advertising started (NHOM7)");
+      uart_proto_send_info("BLE advertising started (NHOM7_X)");
       break;
 
     case sl_bt_evt_connection_opened_id:
